@@ -1,76 +1,5 @@
 export const cn = (...classes) => classes.filter(Boolean).join(" ");
 
-export const getHtmlHeadElements = () => {
-  return [
-    {
-      tag: "link",
-      attributes: {
-        rel: "apple-touch-icon",
-        sizes: "180x180",
-        href: "/favicon/apple-touch-icon.png",
-      },
-    },
-    {
-      tag: "link",
-      attributes: {
-        rel: "icon",
-        type: "image/png",
-        sizes: "32x32",
-        href: "/favicon/favicon-32x32.png",
-      },
-    },
-    {
-      tag: "link",
-      attributes: {
-        rel: "icon",
-        type: "image/png",
-        sizes: "16x16",
-        href: "/favicon/favicon-16x16.png",
-      },
-    },
-    {
-      tag: "link",
-      attributes: {
-        rel: "manifest",
-        href: "/favicon/site.webmanifest",
-      },
-    },
-    {
-      tag: "link",
-      attributes: {
-        rel: "rel",
-        type: "image/png",
-        sizes: "192x192",
-        href: "/favicon/android-chrome-192x192.png",
-      },
-    },
-    {
-      tag: "link",
-      attributes: {
-        rel: "rel",
-        type: "image/png",
-        sizes: "512x512",
-        href: "/favicon/android-chrome-512x512.png",
-      },
-    },
-    {
-      tag: "link",
-      attributes: {
-        rel: "shortcut icon",
-        type: "image/x-icon",
-        href: "/favicon/favicon.ico",
-      },
-    },
-    {
-      tag: "meta",
-      attributes: {
-        name: "theme-color",
-        content: "#ffffff",
-      },
-    },
-  ];
-};
-
 export const transliterate = (str: string) => {
   const map = {
     А: "A",
@@ -146,3 +75,11 @@ export const transliterate = (str: string) => {
     .map((char) => map[char] || char)
     .join("");
 };
+
+export const escapeXml = (str: string) =>
+  String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");

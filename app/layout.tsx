@@ -1,27 +1,94 @@
 import "./global.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Lora, IBM_Plex_Sans } from "next/font/google";
 
 import { Navbar } from "./components/navbar";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Footer from "./components/footer";
-import { getHtmlHeadElements } from "app/lib/utils/misc";
-import { baseUrl } from "./lib/constants";
+import { SiteChrome } from "./components/siteChrome";
+import {
+  baseUrl,
+  ogImageUrl,
+  sameAs,
+  siteDescription,
+  siteName,
+  twitterHandle,
+} from "./lib/constants";
+
+const plexSans = IBM_Plex_Sans({
+  subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
+  variable: "--font-plex-sans",
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+});
+
+// Italic serif accent, used via the `font-serif italic` classes.
+const lora = Lora({
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  style: ["italic"],
+  variable: "--font-lora",
+  display: "swap",
+});
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
-    default: "Valentyn Domanskyi",
-    template: "%s | Valentyn Domanskyi",
+    default: `${siteName} | software engineer, learner and adventurer`,
+    template: `%s | ${siteName}`,
   },
-  description: "software engineer, learner and adventurer.",
+  description: siteDescription,
+  applicationName: siteName,
+  authors: [{ name: siteName, url: baseUrl }],
+  creator: siteName,
+  publisher: siteName,
+  keywords: [
+    "Valentyn Domanskyi",
+    "software engineer",
+    "development",
+    "React",
+    "Node.js",
+    "Krakow",
+    "hiking",
+    "travel",
+    "photography",
+  ],
+  alternates: {
+    canonical: "/",
+    types: { "application/rss+xml": [{ url: "/rss", title: siteName }] },
+  },
   openGraph: {
-    title: "Valentyn Domanskyi",
-    description: "software engineer, learner and adventurer",
+    title: siteName,
+    description: siteDescription,
     url: baseUrl,
-    siteName: "Valentyn Domanskyi",
+    siteName,
     locale: "en_US",
     type: "website",
+    images: [
+      {
+        url: ogImageUrl(siteName),
+        width: 1200,
+        height: 630,
+        alt: siteName,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: twitterHandle,
+    creator: twitterHandle,
+    title: siteName,
+    description: siteDescription,
+    images: [ogImageUrl(siteName)],
   },
   robots: {
     index: true,
@@ -36,35 +103,70 @@ export const metadata: Metadata = {
   },
 };
 
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${baseUrl}/#website`,
+      url: baseUrl,
+      name: siteName,
+      description: siteDescription,
+      inLanguage: ["en", "uk"],
+      publisher: { "@id": `${baseUrl}/#person` },
+    },
+    {
+      "@type": "Person",
+      "@id": `${baseUrl}/#person`,
+      name: siteName,
+      givenName: "Valentyn",
+      familyName: "Domanskyi",
+      url: baseUrl,
+      jobTitle: "Software Engineer",
+      email: "mailto:mail@valentyndomanskyi.com",
+      homeLocation: {
+        "@type": "Place",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Krakow",
+          addressCountry: "PL",
+        },
+      },
+      sameAs,
+    },
+  ],
+};
+
+// Runs before first paint to avoid a flash of the wrong theme.
+const themeScript = `(function(){try{var d=document.documentElement,m=window.matchMedia("(prefers-color-scheme: dark)");var s=localStorage.getItem("theme");d.classList.toggle("dark",s?s==="dark":m.matches);m.addEventListener("change",function(e){if(!localStorage.getItem("theme"))d.classList.toggle("dark",e.matches)})}catch(e){}})()`;
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const headElements = getHtmlHeadElements();
-
   return (
     <html
       lang="en"
-      className={"text-black bg-white dark:text-white dark:bg-black"}
+      suppressHydrationWarning
+      className={`${plexSans.variable} ${lora.variable} text-black bg-white dark:text-white dark:bg-black`}
     >
-      {headElements.map((element, index) => (
-        <element.tag key={index} {...element.attributes} />
-      ))}
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="w-full h-full">
-        <main className="flex flex-col min-h-screen justify-between ">
-          <div className="antialiased w-full max-w-xl mt-8 mx-auto">
-            <div className="flex-auto min-w-0 mt-6 flex flex-col px-4 md:px-0">
-              <Navbar />
-              {children}
-            </div>
-          </div>
-
-          <Footer />
-
-          <Analytics />
-          <SpeedInsights />
-        </main>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+        <SiteChrome navbar={<Navbar />} footer={<Footer />}>
+          {children}
+        </SiteChrome>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

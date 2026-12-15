@@ -1,0 +1,41 @@
+"use client";
+
+import { MoonIcon, SunIcon } from "@phosphor-icons/react";
+
+const ThemeToggle = () => {
+  const toggle = () => {
+    const root = document.documentElement;
+    const next = root.classList.contains("dark") ? "light" : "dark";
+    root.classList.toggle("dark", next === "dark");
+    try {
+      localStorage.setItem("theme", next);
+    } catch {}
+  };
+
+  // Both icons are always rendered and swapped with CSS, so server and client
+  // markup match regardless of the resolved theme.
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label="Toggle dark and light theme"
+      title="Toggle theme"
+      className="flex items-center justify-center p-1 cursor-pointer"
+    >
+      <MoonIcon
+        size={24}
+        weight="light"
+        aria-hidden="true"
+        className="dark:hidden"
+      />
+      <SunIcon
+        size={24}
+        weight="light"
+        aria-hidden="true"
+        className="hidden dark:block"
+      />
+    </button>
+  );
+};
+
+export { ThemeToggle };

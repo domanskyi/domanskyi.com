@@ -1,6 +1,12 @@
 import { CustomMDX } from "app/components/customMDX";
 import { formatDate } from "app/lib/utils/date";
-import { baseUrl } from "app/lib/constants";
+import {
+  baseUrl,
+  ogImageUrl,
+  sameAs,
+  siteName,
+  toLangTag,
+} from "app/lib/constants";
 import Link from "next/link";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { getBlogPostsBySeries, TBlogPost } from "app/lib/utils/mdx";
@@ -21,44 +27,63 @@ const BlogPost: FC<TBlogPostProps> = ({ post }) => {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "BlogPosting",
+            "@id": `${baseUrl}/blog/${post.slug}#article`,
+            mainEntityOfPage: `${baseUrl}/blog/${post.slug}`,
             headline: post.metadata.title,
+            name: post.metadata.title,
             datePublished: post.metadata.publishedAt,
             dateModified: post.metadata.publishedAt,
             description: post.metadata.description,
-            image: post.metadata.image
-              ? `${baseUrl}${post.metadata.image}`
-              : `/og?title=${encodeURIComponent(post.metadata.title)}`,
+            inLanguage: toLangTag(post.metadata.language),
+            keywords: post.metadata.tags?.join(", "),
+            image: /^https?:/.test(post.metadata.image || "")
+              ? post.metadata.image
+              : `${baseUrl}${post.metadata.image || ogImageUrl(post.metadata.title)}`,
             url: `${baseUrl}/blog/${post.slug}`,
             author: {
               "@type": "Person",
-              name: "Valentyn Domanskyi",
+              "@id": `${baseUrl}/#person`,
+              name: siteName,
+              url: baseUrl,
+              sameAs,
             },
+            publisher: { "@id": `${baseUrl}/#person` },
+            isPartOf: { "@id": `${baseUrl}/#website` },
           }),
         }}
       />
-      <div className="flex items-start justify-between">
-        <h1 className="title text-xl font-semibold tracking-tighter">
-          {post.metadata.title}
-        </h1>
+      <div className="flex items-center justify-between text-sm">
+        <p className="text-neutral-600 dark:text-neutral-400">
+          <time dateTime={new Date(post.metadata.publishedAt).toISOString()}>
+            {formatDate(new Date(post.metadata.publishedAt), true)}
+          </time>
+        </p>
         <Link
-          className="flex items-center transition-all text-neutral-200 hover:text-neutral-800 dark:hover:text-neutral-100"
+          className="flex items-center transition-all text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-100"
           rel="noopener noreferrer"
           target="_blank"
           href="/rss"
+          aria-label="RSS feed (opens in a new tab)"
         >
           <p className="h-7">rss</p>
-          <ArrowUpRightIcon size={20} weight="light" />
+          <ArrowUpRightIcon size={20} weight="light" aria-hidden="true" />
         </Link>
       </div>
-      <div className="flex justify-between items-center mt-2 mb-8 text-sm">
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          {formatDate(new Date(post.metadata.publishedAt), true)}
-        </p>
-        <span className="text-neutral-400 text-sm">
+      {!!post.metadata.tags?.length && (
+        <p className="text-neutral-500 text-sm">
           {post.metadata.tags?.join(", ")}
-        </span>
-      </div>
-      <article className="prose">
+        </p>
+      )}
+      <h1
+        lang={toLangTag(post.metadata.language)}
+        className="title mt-6 mb-8 font-serif italic text-2xl font-semibold tracking-tight"
+      >
+        {post.metadata.title}
+      </h1>
+      <article
+        className="prose"
+        lang={toLangTag(post.metadata.language)}
+      >
         <CustomMDX source={post.content} />
       </article>
       {post.metadata.series && (

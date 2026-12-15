@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const YearProgress = () => {
@@ -34,9 +35,20 @@ const YearProgress = () => {
         <span>{`Year: ${Math.round(progressPercentage)}% (${Math.round(
           daysPassed
         )} / ${totalDaysInYear})`}</span>
-        <span>{`${currentDate.getDate()}/${
-          currentDate.getMonth() + 1
-        }/${currentDate.getFullYear()} ${currentDate.getHours()}:${currentDate.getMinutes()}`}</span>
+        <span className="flex items-center gap-3">
+          <span>{`${currentDate.getDate()}/${
+            currentDate.getMonth() + 1
+          }/${currentDate.getFullYear()} ${currentDate.getHours()}:${currentDate.getMinutes()}`}</span>
+          <Link
+            href="/links"
+            target="_blank"
+            rel="noopener"
+            aria-label="Links (opens in a new tab)"
+            className="underline underline-offset-2 hover:text-neutral-800 dark:hover:text-neutral-200 transition-colors"
+          >
+            /links
+          </Link>
+        </span>
       </div>
     </div>
   );

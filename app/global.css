@@ -1,37 +1,21 @@
 @import 'tailwindcss';
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&display=swap');
 
-::selection {
-  background-color: var(--color-neutral-200);
-}
+/* Class-based dark mode: toggled by <ThemeToggle /> / the inline script in layout */
+@custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  --font-sans: Inter, sans-serif;
-  --font-serif: Newsreader, sans-serif;
-  --font-mono: Inter, sans-serif;
+.dark ::selection {
+  background-color: #3b4a6b;
+  color: #fff;
 }
 
 @theme inline {
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
-}
-
-@layer base {
-  html .font-serif {
-    font-family: var(--font-serif);
-  }
-  html .font-sans {
-    font-family: var(--font-sans);
-  }
-  html .font-mono {
-    font-family: var(--font-mono);
-  }
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), Georgia, 'Times New Roman', serif;
 }
 
 html {
-  min-width: 360px;
-  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .prose {
@@ -108,6 +92,11 @@ html {
   @apply text-lg font-medium tracking-tight mt-6 mb-2;
 }
 
+.prose em {
+  @apply font-serif italic;
+  font-size: 1.05em;
+}
+
 .prose strong {
   @apply font-medium;
 }
@@ -157,5 +146,88 @@ table {
 .navbar {
   position: sticky;
   top: 0;
-  @apply bg-white dark:bg-black;
+}
+
+/* Progressive blur under the sticky header: content blurs and fades out as it
+   scrolls beneath the top of the page. */
+:root {
+  --blur-bg: #fff;
+  --blur-bg-clear: rgb(255 255 255 / 0);
+}
+
+.dark {
+  --blur-bg: #000;
+  --blur-bg-clear: rgb(0 0 0 / 0);
+}
+
+.blur {
+  position: fixed;
+  top: -8px;
+  left: 0;
+  right: 0;
+  height: 115px;
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent);
+}
+
+.blur::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--blur-bg) 25%,
+    var(--blur-bg-clear)
+  );
+}
+
+/* Accessibility */
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 50;
+  padding: 0.5rem 0.75rem;
+  background: #000;
+  color: #fff;
+  font-size: 0.875rem;
+  transition: top 0.15s;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+.dark .skip-link {
+  background: #fff;
+  color: #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
 }
