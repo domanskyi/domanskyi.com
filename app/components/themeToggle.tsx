@@ -8,7 +8,13 @@ const ThemeToggle = () => {
     const next = root.classList.contains("dark") ? "light" : "dark";
     root.classList.toggle("dark", next === "dark");
     try {
-      localStorage.setItem("theme", next);
+      // Only remember an explicit override; if the choice matches the system
+      // theme, drop it so the site keeps following the system setting.
+      const system = window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      if (next === system) localStorage.removeItem("theme");
+      else localStorage.setItem("theme", next);
     } catch {}
   };
 
