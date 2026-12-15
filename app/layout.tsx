@@ -34,6 +34,7 @@ const lora = Lora({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  colorScheme: "light dark",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#000000" },
@@ -138,7 +139,7 @@ const websiteJsonLd = {
 };
 
 // Runs before first paint to avoid a flash of the wrong theme.
-const themeScript = `(function(){try{var d=document.documentElement,m=window.matchMedia("(prefers-color-scheme: dark)");var s=localStorage.getItem("theme");d.classList.toggle("dark",s?s==="dark":m.matches);m.addEventListener("change",function(e){if(!localStorage.getItem("theme"))d.classList.toggle("dark",e.matches)})}catch(e){}})()`;
+const themeScript = `(function(){try{var d=document.documentElement,m=window.matchMedia("(prefers-color-scheme: dark)");var s=localStorage.getItem("theme");var a=function(k){d.classList.toggle("dark",k);d.classList.toggle("light",!k)};a(s?s==="dark":m.matches);m.addEventListener("change",function(e){if(!localStorage.getItem("theme"))a(e.matches)})}catch(e){}})()`;
 
 export default function RootLayout({
   children,

@@ -225,10 +225,19 @@ table {
 }
 
 /* The theme class on <html> is set by a script, so React must not manage
-   <html>'s className (it would reset it on hydration). */
+   <html>'s className (it would reset it on hydration). The media query makes
+   the canvas dark from the very first paint for dark-mode systems, before
+   the script has run; `.light` marks an explicit light override. */
 html {
   color-scheme: light;
   background-color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.light) {
+    color-scheme: dark;
+    background-color: #000;
+  }
 }
 
 html.dark {

@@ -7,6 +7,7 @@ const ThemeToggle = () => {
     const root = document.documentElement;
     const next = root.classList.contains("dark") ? "light" : "dark";
     root.classList.toggle("dark", next === "dark");
+    root.classList.toggle("light", next === "light");
     try {
       // Only remember an explicit override; if the choice matches the system
       // theme, drop it so the site keeps following the system setting.
