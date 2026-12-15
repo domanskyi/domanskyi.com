@@ -1,11 +1,29 @@
 @import 'tailwindcss';
 
 /* Class-based dark mode: toggled by <ThemeToggle /> / the inline script in layout */
-@custom-variant dark (&:where(.dark, .dark *));
+/* Dark when the system is dark (unless forced light), or when forced dark. This
+   works from the first paint, without waiting for the script to add a class. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:not(.light, .light *)) {
+      @slot;
+    }
+  }
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+}
 
 .dark ::selection {
   background-color: #3b4a6b;
   color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.light) ::selection {
+    background-color: #3b4a6b;
+    color: #fff;
+  }
 }
 
 @theme inline {
@@ -158,6 +176,13 @@ table {
 .dark {
   --blur-bg: #000;
   --blur-bg-clear: rgb(0 0 0 / 0);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.light) {
+    --blur-bg: #000;
+    --blur-bg-clear: rgb(0 0 0 / 0);
+  }
 }
 
 .blur {
