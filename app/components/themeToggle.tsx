@@ -5,15 +5,20 @@ import { MoonIcon, SunIcon } from "@phosphor-icons/react";
 const ThemeToggle = () => {
   const toggle = () => {
     const root = document.documentElement;
-    const next = root.classList.contains("dark") ? "light" : "dark";
+    const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    // Resolve the current theme from the classes, falling back to the system.
+    const isDark = root.classList.contains("dark")
+      ? true
+      : root.classList.contains("light")
+        ? false
+        : systemDark;
+    const next = isDark ? "light" : "dark";
     root.classList.toggle("dark", next === "dark");
     root.classList.toggle("light", next === "light");
     try {
       // Only remember an explicit override; if the choice matches the system
       // theme, drop it so the site keeps following the system setting.
-      const system = window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
+      const system = systemDark ? "dark" : "light";
       if (next === system) localStorage.removeItem("theme");
       else localStorage.setItem("theme", next);
     } catch {}

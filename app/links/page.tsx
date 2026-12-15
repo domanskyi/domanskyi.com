@@ -66,8 +66,8 @@ const links = [
 export default function Page() {
   return (
     <section className="w-full max-w-sm mx-auto px-4 py-16 flex flex-col items-center">
-      <h1 className="mb-10 font-semibold tracking-tighter text-center">
-        domanskyi
+      <h1 className="mb-10 font-serif italic text-[24px] font-semibold tracking-tight text-center">
+        Valentyn Domanskyi
       </h1>
       <ul className="w-full flex flex-col gap-3">
         {links.map((link) => (
