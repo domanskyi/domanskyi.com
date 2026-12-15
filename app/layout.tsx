@@ -149,12 +149,13 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${plexSans.variable} ${lora.variable} text-black bg-white dark:text-white dark:bg-black`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="w-full h-full">
+      <body
+        className={`${plexSans.variable} ${lora.variable} w-full h-full text-black bg-white dark:text-white dark:bg-black`}
+      >
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}

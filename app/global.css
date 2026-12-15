@@ -14,8 +14,8 @@
   --font-serif: var(--font-lora), Georgia, 'Times New Roman', serif;
 }
 
-html {
-  font-family: var(--font-sans);
+body {
+  font-family: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 .prose {
@@ -224,10 +224,14 @@ table {
   }
 }
 
+/* The theme class on <html> is set by a script, so React must not manage
+   <html>'s className (it would reset it on hydration). */
 html {
   color-scheme: light;
+  background-color: #fff;
 }
 
 html.dark {
   color-scheme: dark;
+  background-color: #000;
 }
