@@ -14,18 +14,6 @@
   }
 }
 
-.dark ::selection {
-  background-color: #3b4a6b;
-  color: #fff;
-}
-
-@media (prefers-color-scheme: dark) {
-  html:not(.light) ::selection {
-    background-color: #3b4a6b;
-    color: #fff;
-  }
-}
-
 @theme inline {
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
